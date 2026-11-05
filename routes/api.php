@@ -2,8 +2,17 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Models\Buku;
 use App\Models\Category;
+use App\Http\Controllers\Api\BukuController;
+use App\Http\Controllers\Api\AuthController;
+
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/logout-all', [AuthController::class, 'logoutAll']);
 
 /*
 |--------------------------------------------------------------------
@@ -73,70 +82,9 @@ Route::delete('/categories/{id}', function ($id) {
 |--------------------------------------------------------------------
 */
 
-Route::get('/bukus', function () {
-    $bukus = Buku::with('category')->get();
-    return response()->json([
-        'message' => 'Daftar semua buku',
-        'data'    => $bukus,
-    ]);
-});
-
-Route::get('/bukus/{id}', function ($id) {
-    $buku = Buku::with('category')->findOrFail($id);
-    return response()->json([
-        'message' => 'Detail buku',
-        'data'    => $buku,
-    ]);
-});
-
-Route::post('/bukus', function () {
-    $buku = Buku::create([
-        'judul'        => request()->input('judul'),
-        'penulis'      => request()->input('penulis'),
-        'tahun_terbit' => request()->input('tahun_terbit'),
-        'stok'         => request()->input('stok'),
-        'category_id'  => request()->input('category_id'),
-    ]);
-    return response()->json([
-        'message' => 'Buku berhasil ditambahkan',
-        'data'    => $buku,
-    ], 201);
-});
-
-Route::put('/bukus/{id}', function ($id) {
-    $buku = Buku::findOrFail($id);
-    $buku->update([
-        'judul'        => request()->input('judul'),
-        'penulis'      => request()->input('penulis'),
-        'tahun_terbit' => request()->input('tahun_terbit'),
-        'stok'         => request()->input('stok'),
-        'category_id'  => request()->input('category_id'),
-    ]);
-    return response()->json([
-        'message' => 'Buku berhasil diupdate',
-        'data'    => $buku,
-    ]);
-});
-
-Route::patch('/bukus/{id}', function ($id) {
-    $buku = Buku::findOrFail($id);
-    $buku->update([
-        'judul'        => request()->input('judul'),
-        'penulis'      => request()->input('penulis'),
-        'tahun_terbit' => request()->input('tahun_terbit'),
-        'stok'         => request()->input('stok'),
-        'category_id'  => request()->input('category_id'),
-    ]);
-    return response()->json([
-        'message' => 'Buku berhasil diupdate',
-        'data'    => $buku,
-    ]);
-});
-
-Route::delete('/bukus/{id}', function ($id) {
-    $buku = Buku::findOrFail($id);
-    $buku->delete();
-    return response()->json([
-        'message' => 'Buku berhasil dihapus',
-    ]);
+    Route::get('/bukus', [BukuController::class, 'index']);
+    Route::get('/bukus/{kode_buku}', [BukuController::class, 'show']);
+    Route::post('/bukus', [BukuController::class, 'store']);
+    Route::put('/bukus/{kode_buku}', [BukuController::class, 'update']);
+    Route::delete('/bukus/{kode_buku}', [BukuController::class, 'destroy']);
 });

@@ -1,0 +1,247 @@
+openapi: 3.0.3
+info:
+  title: API Perpustakaan Mini
+  description: REST API untuk mengelola data buku pada sistem perpustakaan mini.
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8000/api
+    description: Server lokal
+tags:
+  - name: Buku
+    description: Operasi data buku
+paths:
+  /bukus:
+    get:
+      tags: [Buku]
+      summary: Menampilkan seluruh buku
+      responses:
+        '200':
+          description: Berhasil mengambil seluruh data buku
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Data buku berhasil diambil
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Buku'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Buku]
+      summary: Menambahkan buku baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BukuInput'
+      responses:
+        '201':
+          description: Berhasil menambahkan buku
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BukuResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /bukus/{kode_buku}:
+    parameters:
+      - name: kode_buku
+        in: path
+        required: true
+        description: Kode unik buku
+        schema:
+          type: string
+          example: BK001
+    get:
+      tags: [Buku]
+      summary: Menampilkan buku berdasarkan kode buku
+      responses:
+        '200':
+          description: Buku ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BukuResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags: [Buku]
+      summary: Mengubah data buku
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BukuUpdate'
+      responses:
+        '200':
+          description: Berhasil mengubah data buku
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BukuResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [Buku]
+      summary: Menghapus buku
+      responses:
+        '200':
+          description: Berhasil menghapus buku
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Data buku berhasil dihapus
+                  data:
+                    type: object
+                    nullable: true
+                    example: null
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  schemas:
+    Buku:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 6
+        kode_buku:
+          type: string
+          example: BK001
+        judul:
+          type: string
+          example: Bumi Manusia
+        penulis:
+          type: string
+          example: Pramoedya Ananta Toer
+        tahun_terbit:
+          type: integer
+          example: 1980
+        stok:
+          type: integer
+          example: 8
+        category_id:
+          type: integer
+          example: 1
+    BukuInput:
+      type: object
+      required: [kode_buku, judul, penulis]
+      properties:
+        kode_buku:
+          type: string
+          example: BK001
+        judul:
+          type: string
+          example: Bumi Manusia
+        penulis:
+          type: string
+          example: Pramoedya Ananta Toer
+        tahun_terbit:
+          type: integer
+          example: 1980
+        stok:
+          type: integer
+          example: 8
+        category_id:
+          type: integer
+          example: 1
+    BukuUpdate:
+      type: object
+      required: [judul, penulis]
+      properties:
+        judul:
+          type: string
+          example: Bumi Manusia (Edisi Baru)
+        penulis:
+          type: string
+          example: Pramoedya Ananta Toer
+        tahun_terbit:
+          type: integer
+          example: 1980
+        stok:
+          type: integer
+          example: 12
+        category_id:
+          type: integer
+          example: 1
+    BukuResponse:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Data buku berhasil ditambahkan
+        data:
+          $ref: '#/components/schemas/Buku'
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: false
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+          example: null
+  responses:
+    BadRequest:
+      description: Request tidak valid (data wajib kosong atau kode buku duplikat)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: false
+            message: The judul field is required.
+            data: null
+    NotFound:
+      description: Data buku tidak ditemukan
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: false
+            message: Data buku tidak ditemukan
+            data: null
+    ServerError:
+      description: Kesalahan server
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: false
+            message: Kesalahan server
+            data: null
