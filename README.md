@@ -2,6 +2,8 @@
 
 REST API perpustakaan (Laravel) dengan autentikasi Laravel Sanctum.
 
+Laporan UAS: [laporan/LAPORAN.md](laporan/LAPORAN.md)
+
 ## Cara menjalankan
 
 ```

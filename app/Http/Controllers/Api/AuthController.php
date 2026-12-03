@@ -25,9 +25,10 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $data = $request->validate([
+         $data = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+            'type' => ['nullable', 'in:read,full'],
         ]);
 
         $user = User::where('email', $data['email'])->first();
@@ -38,8 +39,13 @@ class AuthController extends Controller
             ]);
         }
 
+        $abilities = ($data['type'] ?? 'full') === 'read'
+            ? ['buku:read']
+            : ['buku:read', 'buku:write'];
+
         return response()->json([
-            'token' => $user->createToken('demo-api')->plainTextToken,
+            'token' => $user->createToken('demo-api', $abilities)->plainTextToken,
+            'abilities' => $abilities,
         ]);
     }
 
